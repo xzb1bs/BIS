@@ -8,7 +8,6 @@ export const api = axios.create({
   timeout: 10000
 })
 
-// Token management
 const getToken = () => {
   return localStorage.getItem('auth_token')
 }
@@ -25,7 +24,6 @@ const removeToken = () => {
   delete api.defaults.headers.common['Authorization']
 }
 
-// Set token on initialization
 const token = getToken()
 if (token) {
   api.defaults.headers.common['Authorization'] = `Token ${token}`
@@ -61,7 +59,6 @@ api.interceptors.response.use(
   }
 )
 
-// Auth functions
 export async function registerUser(payload) {
   const { data } = await api.post('/register', payload)
   return data
@@ -79,7 +76,6 @@ export function logout() {
   removeToken()
 }
 
-// Profile API
 export async function getProfile() {
   const { data } = await api.get('/api/profile/')
   return data
@@ -90,9 +86,8 @@ export async function updateProfile(payload) {
   return data
 }
 
-// Haircuts API
-export async function getHaircuts() {
-  const { data } = await api.get('/api/haircuts/')
+export async function getHaircuts(params) {
+  const { data } = await api.get('/api/haircuts/', { params })
   return data
 }
 
@@ -101,7 +96,6 @@ export async function getHaircut(id) {
   return data
 }
 
-// Analysis API
 export async function uploadPhoto(formData) {
   const { data } = await api.post('/api/analysis/upload/', formData, {
     headers: { 'Content-Type': 'multipart/form-data' }
@@ -114,13 +108,11 @@ export async function getAnalysisResult() {
   return data
 }
 
-// Recommendations API
 export async function getRecommendations() {
   const { data } = await api.get('/api/recommendations/')
   return data
 }
 
-// Bookings API
 export async function createBooking(payload) {
   const { data } = await api.post('/api/bookings/', payload)
   return data
@@ -136,7 +128,6 @@ export async function deleteBooking(id) {
   return data
 }
 
-// Reviews API
 export async function createReview(payload) {
   const { data } = await api.post('/api/reviews/', payload)
   return data
@@ -144,6 +135,12 @@ export async function createReview(payload) {
 
 export async function getHaircutReviews(haircutId) {
   const { data } = await api.get(`/api/reviews/haircut/${haircutId}/`)
+  return data
+}
+
+// Barbers (Hair masters from domain app)
+export async function getBarbers() {
+  const { data } = await api.get('/api/barbers/')
   return data
 }
 

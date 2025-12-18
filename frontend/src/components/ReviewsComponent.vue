@@ -2,7 +2,6 @@
   <div class="reviews-component">
     <h3>{{ t('reviews.title') }}</h3>
     
-    <!-- Review Form -->
     <div class="review-form card">
       <h4>{{ t('reviews.leaveTitle') }}</h4>
       <form @submit.prevent="submitReview">
@@ -34,7 +33,6 @@
       </div>
     </div>
 
-    <!-- Reviews List -->
     <div class="reviews-list">
       <h4>{{ t('reviews.listTitle') }} ({{ reviews.length }})</h4>
       
@@ -118,11 +116,9 @@ const submitReview = async () => {
     reviewMessage.value = t('reviews.success')
     reviewMessageClass.value = 'success'
     
-    // Reset form
     reviewForm.rating = null
     reviewForm.comment = ''
     
-    // Reload reviews
     await loadReviews()
   } catch (error) {
     reviewMessage.value = error?.response?.data?.detail || t('reviews.error')

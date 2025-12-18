@@ -65,7 +65,9 @@ const state = reactive({
         eyebrow: 'Каталог',
         title: 'Стрижки и образы',
         lead: 'Подборка классики, фейдов, креатива и женских образов.',
-        empty: 'Стрижки не найдены'
+        empty: 'Стрижки не найдены',
+        searchPlaceholder: 'Поиск по названию, типу волос или форме лица',
+        searchButton: 'Найти'
       },
       profilePage: {
         title: 'Мой профиль',
@@ -196,7 +198,9 @@ const state = reactive({
         eyebrow: 'Catalog',
         title: 'Haircuts & styles',
         lead: 'A selection of classics, fades, creative and women’s looks.',
-        empty: 'No haircuts found'
+        empty: 'No haircuts found',
+        searchPlaceholder: 'Search by name, hair type or face shape',
+        searchButton: 'Search'
       },
       profilePage: {
         title: 'My profile',
@@ -327,7 +331,9 @@ const state = reactive({
         eyebrow: 'Каталог',
         title: 'Шаш үлгілері мен образдар',
         lead: 'Классика, фейд, креатив және әйелдерге арналған образдар.',
-        empty: 'Шаш үлгілері табылмады'
+        empty: 'Шаш үлгілері табылмады',
+        searchPlaceholder: 'Атауы, шаш түрі немесе бет пішіні бойынша іздеу',
+        searchButton: 'Іздеу'
       },
       profilePage: {
         title: 'Менің профилім',

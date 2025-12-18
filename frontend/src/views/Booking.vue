@@ -57,7 +57,7 @@
 <script setup>
 import { reactive, ref, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { getHaircuts, createBooking } from '../services/api'
+import { getHaircuts, createBooking, getBarbers } from '../services/api'
 import { useI18n } from '../i18n'
 
 const route = useRoute()
@@ -72,28 +72,7 @@ const form = reactive({
 })
 
 const haircuts = ref([])
-const barbers = [
-  {
-    id: 1,
-    name: 'Артем Смирнов',
-    speciality: 'Fade / Classic / Борода'
-  },
-  {
-    id: 2,
-    name: 'Даниил Кузнецов',
-    speciality: 'Креатив / Цвет / Текстура'
-  },
-  {
-    id: 3,
-    name: 'Марина Лебедева',
-    speciality: 'Женские стрижки / Укладки'
-  },
-  {
-    id: 4,
-    name: 'Илья Петров',
-    speciality: 'Барбер / Контур / Бритва'
-  }
-]
+const barbers = ref([])
 const loading = ref(false)
 const message = ref('')
 const messageClass = ref('')
@@ -113,6 +92,20 @@ const loadHaircuts = async () => {
   } catch (error) {
     console.error('Error loading haircuts:', error)
     alert(t('common.error'))
+  }
+}
+
+const loadBarbers = async () => {
+  try {
+    const data = await getBarbers()
+    barbers.value = Array.isArray(data) ? data : (data.results || [])
+
+    const barberName = route.query.barber
+    if (barberName) {
+      form.barber_name = barberName
+    }
+  } catch (error) {
+    console.error('Error loading barbers:', error)
   }
 }
 
@@ -144,6 +137,7 @@ const submitBooking = async () => {
 
 onMounted(() => {
   loadHaircuts()
+  loadBarbers()
 })
 </script>
 

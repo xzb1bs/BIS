@@ -10,6 +10,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('authentication.urls')),
     path('api/', include('haircuts.urls')),
+    path('api/', include('domain.urls')),
 ]
 
 if settings.DEBUG:

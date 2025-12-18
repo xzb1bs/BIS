@@ -9,64 +9,54 @@
       <router-link to="/bookings/new" class="btn primary">{{ t('barbersPage.book') }}</router-link>
     </div>
 
-    <div class="barber-grid">
-      <div v-for="barber in barbers" :key="barber.id" class="barber-card">
-        <div class="avatar" :style="{ backgroundImage: `url(${barber.photo})` }"></div>
+    <div class="barber-grid" v-if="barbers.length">
+      <div v-for="barber in barbers" :key="barber.master_id" class="barber-card">
+        <div class="avatar initials">
+          <span>{{ getInitials(barber.name) }}</span>
+        </div>
         <div class="barber-info">
           <h3>{{ barber.name }}</h3>
-          <p class="role">{{ barber.speciality }}</p>
-          <p class="desc">{{ barber.bio }}</p>
-          <div class="tags">
-            <span v-for="tag in barber.tags" :key="tag" class="tag">{{ tag }}</span>
-          </div>
+          <p class="role">{{ barber.specialization }}</p>
+          <p v-if="barber.salon" class="desc">
+            {{ barber.salon.name }}<span v-if="barber.salon.address"> • {{ barber.salon.address }}</span>
+          </p>
         </div>
         <div class="actions">
           <router-link :to="`/bookings/new?barber=${barber.name}`" class="btn ghost">Записаться</router-link>
         </div>
       </div>
     </div>
+    <div v-else class="loading">
+      Нет барберов в базе. Добавьте записи в таблицу HairMaster.
+    </div>
   </div>
 </template>
 
 <script setup>
+import { ref, onMounted } from 'vue'
 import { useI18n } from '../i18n'
+import { getBarbers } from '../services/api'
 
 const { t } = useI18n()
+const barbers = ref([])
 
-const barbers = [
-  {
-    id: 1,
-    name: 'Артем Смирнов',
-    speciality: 'Fade / Classic / Борода',
-    bio: '12 лет опыта. Точная геометрия, чистые фейды, королевское бритьё.',
-    photo: 'https://avatars.mds.yandex.net/i?id=0d59fa20c910e0ce9aebd4aef782bb06a3e167eb-9214225-images-thumbs&n=13',
-    tags: ['Fade', 'Classic', 'Beard']
-  },
-  {
-    id: 2,
-    name: 'Даниил Кузнецов',
-    speciality: 'Креатив / Цвет / Текстура',
-    bio: 'Работаю с текстурой и цветом, делаю смелые и индивидуальные образы.',
-    photo: 'https://avatars.mds.yandex.net/i?id=a58fbde21ef3eb9cc1a13e4c28ba72e497f1d14a-4120434-images-thumbs&n=13',
-    tags: ['Color', 'Texture', 'Creative']
-  },
-  {
-    id: 3,
-    name: 'Марина Лебедева',
-    speciality: 'Женские стрижки / Укладки',
-    bio: 'Мягкие линии, легкие укладки и забота о здоровье волос.',
-    photo: 'https://avatars.mds.yandex.net/i?id=19b35239e4d7b9f83ddfd4249bac0be13faedf1e-2769679-images-thumbs&n=13',
-    tags: ['Women', 'Layers', 'Styling']
-  },
-  {
-    id: 4,
-    name: 'Илья Петров',
-    speciality: 'Барбер / Контур / Бритва',
-    bio: 'Четкий контур, чистое бритьё и идеальная симметрия.',
-    photo: 'https://avatars.mds.yandex.net/i?id=e8d273f61ab5f7b0035fe43cffa055037a9cc3c4-4860111-images-thumbs&n=13',
-    tags: ['Beard', 'Razor', 'Contour']
+const loadBarbers = async () => {
+  try {
+    const data = await getBarbers()
+    barbers.value = Array.isArray(data) ? data : (data.results || [])
+  } catch (e) {
+    console.error('Error loading barbers', e)
   }
-]
+}
+
+const getInitials = (name) => {
+  if (!name) return '?'
+  const parts = name.split(' ')
+  if (parts.length === 1) return parts[0][0]?.toUpperCase() || '?'
+  return (parts[0][0] + parts[1][0]).toUpperCase()
+}
+
+onMounted(loadBarbers)
 </script>
 
 <style scoped>
@@ -124,8 +114,13 @@ h2 {
   width: 100%;
   height: 180px;
   border-radius: 14px;
-  background-size: cover;
-  background-position: center;
+  background: #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.4rem;
+  color: #374151;
 }
 
 .barber-info h3 {

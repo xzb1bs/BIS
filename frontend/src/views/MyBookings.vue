@@ -51,6 +51,10 @@
               {{ cancelling === booking.id ? t('myBookings.cancelling') : t('myBookings.cancel') }}
             </button>
           </div>
+
+          <div v-if="booking.status === 'completed'" class="booking-review">
+            <ReviewsComponent :haircut-id="booking.haircut" />
+          </div>
         </div>
       </div>
       
@@ -68,6 +72,7 @@
 import { ref, onMounted } from 'vue'
 import { getMyBookings, deleteBooking } from '../services/api'
 import { useI18n } from '../i18n'
+import ReviewsComponent from '../components/ReviewsComponent.vue'
 
 const bookings = ref([])
 const loading = ref(false)
@@ -280,6 +285,10 @@ onMounted(() => {
 .btn-cancel:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.booking-review {
+  margin-top: 20px;
 }
 
 .no-bookings {

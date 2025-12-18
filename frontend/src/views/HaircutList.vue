@@ -7,6 +7,17 @@
           <h2>{{ t('haircutsPage.title') }}</h2>
           <p class="lead">{{ t('haircutsPage.lead') }}</p>
         </div>
+        <div class="search-box">
+          <input
+            v-model.trim="search"
+            type="text"
+            :placeholder="t('haircutsPage.searchPlaceholder')"
+            @keyup.enter="onSearch"
+          />
+          <button type="button" @click="onSearch">
+            {{ t('haircutsPage.searchButton') }}
+          </button>
+        </div>
       </div>
       
       <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
@@ -48,6 +59,7 @@ import { getHaircuts } from '../services/api'
 
 const haircuts = ref([])
 const loading = ref(true)
+const search = ref('')
 const { t } = useI18n()
 
 const fallbackHaircuts = [
@@ -98,7 +110,8 @@ const displayHaircuts = computed(() => {
 
 const loadHaircuts = async () => {
   try {
-    const data = await getHaircuts()
+    const params = search.value ? { search: search.value } : undefined
+    const data = await getHaircuts(params)
     haircuts.value = data.results || data
   } catch (error) {
     console.error('Error loading haircuts:', error)
@@ -108,6 +121,10 @@ const loadHaircuts = async () => {
   }
 }
 
+const onSearch = () => {
+  loading.value = true
+  loadHaircuts()
+}
 onMounted(() => {
   loadHaircuts()
 })
@@ -125,6 +142,29 @@ onMounted(() => {
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 10px;
+}
+
+.search-box {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.search-box input {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  min-width: 200px;
+}
+
+.search-box button {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .eyebrow {

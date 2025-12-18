@@ -1,6 +1,6 @@
 from rest_framework import viewsets, status
 from rest_framework.decorators import api_view, permission_classes, action
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, BasePermission, SAFE_METHODS
 from rest_framework.response import Response
 from django.contrib.auth import get_user_model
 from .models import Profile, Haircut, HairAnalysis, Booking, Review
@@ -11,6 +11,15 @@ from .serializers import (
 from domain.models import Users as DomainUser
 
 User = get_user_model()
+
+
+class IsStaffOrReadOnly(BasePermission):
+    """Allow read for any authenticated user, write only for staff."""
+
+    def has_permission(self, request, view):
+        if request.method in SAFE_METHODS:
+            return request.user and request.user.is_authenticated
+        return bool(request.user and request.user.is_staff)
 
 
 class ProfileViewSet(viewsets.ModelViewSet):
@@ -71,11 +80,23 @@ class ProfileViewSet(viewsets.ModelViewSet):
         return Response(serializer.data)
 
 
-class HaircutViewSet(viewsets.ReadOnlyModelViewSet):
-    """Haircut catalog API - GET only"""
-    queryset = Haircut.objects.all()
+class HaircutViewSet(viewsets.ModelViewSet):
+    """Haircut catalog API"""
     serializer_class = HaircutSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsStaffOrReadOnly]
+
+    def get_queryset(self):
+        qs = Haircut.objects.all()
+        search = self.request.query_params.get('search')
+        if search:
+            from django.db.models import Q
+            qs = qs.filter(
+                Q(name__icontains=search) |
+                Q(description__icontains=search) |
+                Q(hair_type__icontains=search) |
+                Q(suitable_face_shapes__icontains=search)
+            )
+        return qs.order_by('-created_at')
 
 
 class HairAnalysisViewSet(viewsets.ModelViewSet):
@@ -190,4 +211,18 @@ class ReviewViewSet(viewsets.ModelViewSet):
         reviews = Review.objects.filter(haircut_id=haircut_id)
         serializer = self.get_serializer(reviews, many=True)
         return Response(serializer.data)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def me(request):
+    """Return current authenticated user info for frontend (role-based UI)."""
+    user = request.user
+    return Response({
+        'id': user.id,
+        'email': user.email,
+        'name': getattr(user, 'name', ''),
+        'is_staff': user.is_staff,
+        'is_superuser': user.is_superuser,
+    })
 
