@@ -1,6 +1,7 @@
-# BIS Auth (FastAPI + Vue)
+# BIS Project (FastAPI + Vue)
 
-Простой проект с регистрацией и входом пользователей.
+Haircut that you wish
+Приложения для получения рекоменлации для стрижек.
 
 ## Стек
 - Backend: FastAPI, SQLAlchemy, PostgreSQL, Passlib (bcrypt)
